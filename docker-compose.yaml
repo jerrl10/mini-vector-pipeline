@@ -1,0 +1,99 @@
+# =========================================
+# 🐳 Airflow + Ollama Local Dev Stack
+# =========================================
+version: "3.9"
+
+x-airflow-common: &airflow-common
+  image: apache/airflow:2.9.3-python3.12
+  env_file: .env
+  environment:
+    # --- Airflow Core Settings ---
+    AIRFLOW__CORE__EXECUTOR: "SequentialExecutor"  # SQLite-safe
+    AIRFLOW__CORE__LOAD_EXAMPLES: "false"
+    AIRFLOW__CORE__DAGS_ARE_PAUSED_AT_CREATION: "false"
+
+    # --- Authentication ---
+    AIRFLOW__WEBSERVER__AUTHENTICATE: "True"
+    AIRFLOW__WEBSERVER__AUTH_BACKEND: "airflow.contrib.auth.backends.password_auth"
+
+    # --- Python Path for imports ---
+    PYTHONPATH: "/opt/airflow/dags:/opt/airflow/utils"
+
+  user: "50000:0"  # matches airflow inside container
+
+  volumes:
+    # ✅ Persist Airflow home (SQLite DB, configs, logs)
+    - ./airflow_home:/opt/airflow
+    # ✅ Your DAGs, helper utils, and data
+    - ./dags:/opt/airflow/dags
+    - ./utils:/opt/airflow/utils
+    - ./data:/opt/airflow/data
+    - ./pyproject.toml:/opt/airflow/pyproject.toml
+
+  depends_on:
+    - ollama
+
+services:
+  # -----------------------------------------
+  # 🌐 Airflow Webserver
+  # -----------------------------------------
+  airflow-webserver:
+    <<: *airflow-common
+    container_name: airflow-webserver
+    command: >
+      bash -c "
+      mkdir -p /opt/airflow &&
+      chown -R 50000:0 /opt/airflow &&
+      airflow db init &&
+      airflow users create \
+        --username admin \
+        --firstname Admin \
+        --lastname User \
+        --role Admin \
+        --email admin@example.com \
+        --password admin || true &&
+      exec airflow webserver
+      "
+    ports:
+      - "8080:8080"
+    restart: always
+
+  # -----------------------------------------
+  # ⚙️ Airflow Scheduler
+  # -----------------------------------------
+  airflow-scheduler:
+    <<: *airflow-common
+    container_name: airflow-scheduler
+    command: >
+      bash -c "
+      mkdir -p /opt/airflow &&
+      chown -R 50000:0 /opt/airflow &&
+      exec airflow scheduler
+      "
+    restart: always
+
+  # -----------------------------------------
+  # 🤖 Ollama (for LLM + embeddings)
+  # -----------------------------------------
+  ollama:
+    image: ollama/ollama:latest
+    container_name: ollama
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama-models:/root/.ollama
+    environment:
+      - OLLAMA_MODELS=/root/.ollama
+      - OLLAMA_EMBED_MODEL=nomic-embed-text
+    entrypoint: ["/bin/sh", "-lc"]
+    command: >
+      "ollama serve &
+      sleep 3 &&
+      ollama pull ${OLLAMA_EMBED_MODEL:-nomic-embed-text} &&
+      tail -f /dev/null"
+
+# -----------------------------------------
+# 📦 Persistent Volumes
+# -----------------------------------------
+volumes:
+  ollama-models:

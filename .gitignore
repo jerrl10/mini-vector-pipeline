@@ -1,0 +1,115 @@
+# =========================================
+# 🧠 Python + Poetry
+# =========================================
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.so
+*.egg
+*.egg-info/
+.eggs/
+build/
+dist/
+*.log
+*.pot
+*.mo
+*.db
+*.sqlite3
+*.DS_Store
+*.swp
+.envrc
+.venv/
+venv/
+poetry.lock
+
+# =========================================
+# 🧩 Airflow
+# =========================================
+# Airflow generated data
+logs/
+airflow.db
+airflow.cfg
+unittests.cfg
+# Airflow webserver/worker pid and socket files
+airflow-webserver.pid
+airflow-scheduler.pid
+*.pid
+*.sock
+
+# =========================================
+# 🐳 Docker
+# =========================================
+# Docker Compose volumes & local state
+*.pid
+*.pid.lock
+.env
+.docker/
+docker-compose.override.yml
+# Local docker volumes
+*/__pycache__/
+*/.pytest_cache/
+*/.mypy_cache/
+*/.ruff_cache/
+*/.coverage
+*.cover
+htmlcov/
+.coverage.*
+
+# =========================================
+# 🧰 Development tools
+# =========================================
+# Ruff, Mypy, Black, Isort caches
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+.cache/
+# VS Code / JetBrains IDE
+.vscode/
+.idea/
+*.iml
+
+# =========================================
+# 🧪 Testing & Reports
+# =========================================
+coverage.xml
+*.pytest_cache/
+*.tox/
+.tox/
+*.cover
+.pyre/
+.pytype/
+pytestdebug.log
+
+# =========================================
+# 🧾 Misc
+# =========================================
+# OS / Editor files
+.DS_Store
+Thumbs.db
+*.bak
+*.tmp
+*.swp
+*~
+# Jupyter notebooks checkpoints
+.ipynb_checkpoints/
+
+# =========================================
+# 🧱 Local Data / Generated Content
+# =========================================
+# Local raw data for testing ingestion
+data/
+!data/.gitkeep
+
+# =========================================
+# 🗝️ Sensitive
+# =========================================
+.env
+*.key
+*.pem
+*.crt
+*.csr
+*.p12
+*.pfx
+secrets.yaml
+secrets.json
