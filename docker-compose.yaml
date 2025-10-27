@@ -4,7 +4,9 @@
 version: "3.9"
 
 x-airflow-common: &airflow-common
-  image: apache/airflow:2.9.3-python3.12
+  build:
+    context: .
+    dockerfile: Dockerfile.airflow
   env_file: .env
   environment:
     # --- Airflow Core Settings ---
@@ -68,6 +70,7 @@ services:
       bash -c "
       mkdir -p /opt/airflow &&
       chown -R 50000:0 /opt/airflow &&
+      pip install --no-cache-dir docling &&
       exec airflow scheduler
       "
     restart: always
